@@ -4,6 +4,10 @@
 		"It does not work on players, for obvious reasons."
 	],
 	"versions": {
+		"2.1.5": [
+			"A mod menu icon: a pig, a magic egg flying in over it, a poof, and the pig's spawn egg popping out.",
+			"Describes itself in one short line of what it adds."
+		],
 		"2.1.4": [
 			"A demo to play in PvP Dimensions' onboarding."
 		],
