@@ -12,7 +12,7 @@ A Fabric mod that adds a Magic Egg - a throwable item that converts mobs into th
 
 **Magic Egg**: A throwable projectile that instantly converts entities into spawn eggs
 - Throw it at any mob to remove them and drop their spawn egg
-- Works on any entity that has a spawn egg in vanilla Minecraft
+- Works on any mob that has a spawn egg
 - Does NOT work on players (for obvious reasons)
 - Stacks up to 16
 - Grants advancements for your first capture and for producing a lava chicken
