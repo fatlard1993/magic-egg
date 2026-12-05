@@ -3,7 +3,7 @@
 	"id": "magic-egg-justfatlard",
 	"version": "${version}",
 	"name": "Magic Egg",
-	"description": "A throwable egg that converts entities into spawn eggs (server-side with Pandorical)",
+	"description": "An egg to throw at a mob for its spawn egg, and an ender egg that keeps the mob itself",
 	"authors": [
 		"justfatlard"
 	],
