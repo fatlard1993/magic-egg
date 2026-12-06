@@ -4,6 +4,9 @@
 		"It does not work on players, for obvious reasons."
 	],
 	"versions": {
+		"2.1.6": [
+			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
+		],
 		"2.1.5": [
 			"A mod menu icon: a pig, a magic egg flying in over it, a poof, and the pig's spawn egg popping out.",
 			"Describes itself in one short line of what it adds."
