@@ -1,7 +1,7 @@
 {
 	"overview": [
 		"A throwable egg that turns a mob into its spawn egg. Throw it at anything the game has a spawn egg for and it leaves one behind.",
-		"It does not work on players, for obvious reasons."
+		"An ender egg keeps the mob itself: throw it at a named, saddled horse and you get that horse back. Neither works on players, for obvious reasons."
 	],
 	"versions": {
 		"2.1.7": [
