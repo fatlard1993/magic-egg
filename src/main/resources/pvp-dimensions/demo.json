@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Egg Wizard", "disguise": "minecraft:evoker" },
     "name": "Magic Egg",
     "icon": "magic-egg-justfatlard:magic_egg",
     "about": [
