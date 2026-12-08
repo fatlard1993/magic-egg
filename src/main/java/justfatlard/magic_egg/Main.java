@@ -3,18 +3,17 @@ package justfatlard.magic_egg;
 import justfatlard.pandorical.api.ItemRegistration;
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -76,10 +75,6 @@ public class Main implements ModInitializer {
 		new MobCaptureCriterion()
 	);
 
-	// Creative mode tab
-	public static final ResourceKey<CreativeModeTab> ITEM_GROUP_KEY = ResourceKey.create(
-		Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(MOD_ID, "magic_egg"));
-
 	@Override
 	public void onInitialize() {
 		// Guarded class load: EggQuestRegistration names village-quests types
@@ -105,16 +100,9 @@ public class Main implements ModInitializer {
 		Registry.register(BuiltInRegistries.ITEM, MAGIC_EGG_ID, MAGIC_EGG_ITEM);
 		Registry.register(BuiltInRegistries.ITEM, ENDER_EGG_ID, ENDER_EGG_ITEM);
 
-		// Creative mode tab
-		CreativeModeTab magicEggGroup = FabricCreativeModeTab.builder()
-			.title(Component.literal("Magic Egg"))
-			.icon(() -> new ItemStack(MAGIC_EGG_ITEM))
-			.displayItems((context, entries) -> {
-				entries.accept(new ItemStack(MAGIC_EGG_ITEM));
-				entries.accept(new ItemStack(ENDER_EGG_ITEM));
-			})
-			.build();
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ITEM_GROUP_KEY, magicEggGroup);
+		// Thrown like vanilla's eggs, so they follow them in Combat
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
+			.register(output -> output.insertAfter(Items.BLUE_EGG, MAGIC_EGG_ITEM, ENDER_EGG_ITEM));
 
 		LOGGER.info("Loaded Magic Egg mod (server-side with Pandorical)");
 	}
