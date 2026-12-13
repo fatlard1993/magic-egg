@@ -23,7 +23,7 @@ A magic egg thrown at a named, saddled, particularly coloured horse gives you ba
 
 - An eye of ender in the recipe, in place of the pearl at the top
 - The spawn egg it drops carries the mob's own save data, so placing it puts the same mob back: variant, custom name, saddle, tamed-by, health, inventory, everything it was carrying
-- The dropped egg is named after the mob, so a shulker box of them is readable at a glance
+- The dropped egg glints and is called "Ender-Bound Cow" rather than "Cow Spawn Egg", so it never passes for a plain one. A named mob's egg carries the name, with "Ender-Bound Horse" beneath it, so a shulker box of them is readable at a glance
 - Where it stood and who it was are deliberately not kept. The mob arrives where you put it, and gets a new identity, because the eggs stack and two mobs cannot share one
 - Otherwise identical: same throw, same stack size, same behaviour on a miss
 

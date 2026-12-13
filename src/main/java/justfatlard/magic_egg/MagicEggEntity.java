@@ -25,6 +25,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableIt
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -140,7 +141,7 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 
 				// Read the mob before it is discarded, never after.
 				if (this.preservesIdentity()) {
-					preserveIdentity(serverWorld, hitEntity, spawnEggStack);
+					bind(serverWorld, hitEntity, spawnEggStack);
 				}
 
 				hitEntity.spawnAtLocation(serverWorld, spawnEggStack);
@@ -165,10 +166,14 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 	 * with, the name somebody painted on a nametag, the saddle, the tamed-by and
 	 * everything else all come back when the egg is placed.
 	 *
-	 * <p>The name is also written onto the item, so the egg reads as that animal
-	 * in the inventory rather than as a generic one.
+	 * <p>The egg is marked as holding one animal rather than a species: it
+	 * glints, and an unnamed mob's egg is called "Ender-Bound Cow" where a magic
+	 * egg's says "Cow Spawn Egg". That is the item's name, not a custom name,
+	 * because the game hands an egg's custom name to the mob it places, and the
+	 * cow should not come back wearing a nametag it never had. A named mob's egg
+	 * carries its name instead, and says on a lore line what it holds.
 	 */
-	private void preserveIdentity(ServerLevel serverWorld, Entity captured, ItemStack spawnEgg) {
+	public static void bind(ServerLevel serverWorld, Entity captured, ItemStack spawnEgg) {
 		try (ProblemReporter.ScopedCollector reporter =
 				new ProblemReporter.ScopedCollector(captured.problemPath(), LOGGER)) {
 			TagValueOutput output = TagValueOutput.createWithContext(reporter, serverWorld.registryAccess());
@@ -181,9 +186,16 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 
 			spawnEgg.set(DataComponents.ENTITY_DATA, TypedEntityData.of(captured.getType(), tag));
 
+			Component bound = Component.translatableWithFallback(
+				"item.magic-egg-justfatlard.ender_bound", "Ender-Bound %s", captured.getType().getDescription());
+			spawnEgg.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+
 			Component customName = captured.getCustomName();
 			if (customName != null) {
 				spawnEgg.set(DataComponents.CUSTOM_NAME, customName);
+				spawnEgg.set(DataComponents.LORE, new ItemLore(List.of(bound)));
+			} else {
+				spawnEgg.set(DataComponents.ITEM_NAME, bound);
 			}
 		}
 	}
