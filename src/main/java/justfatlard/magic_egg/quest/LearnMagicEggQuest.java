@@ -54,7 +54,7 @@ public class LearnMagicEggQuest extends VillagerQuest {
 	@Override
 	public String getObjective() {
 		return "bring " + this.requesterName + " " + LAPIS + " lapis lazuli, " + PEARLS
-			+ " ender pearls and an egg - pearls come off endermen, after dark";
+			+ " ender pearls and an egg; pearls come off endermen, after dark";
 	}
 
 	@Override
