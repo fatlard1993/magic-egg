@@ -8,7 +8,8 @@
 		"justfatlard"
 	],
 	"contact": {
-		"sources": "https://github.com/fatlard1993/magic-egg"
+		"sources": "https://github.com/fatlard1993/magic-egg",
+		"issues": "https://github.com/fatlard1993/magic-egg/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/magic-egg-justfatlard/icon.png",
