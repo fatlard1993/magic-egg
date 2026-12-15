@@ -1,6 +1,6 @@
 # Magic Egg
 
-A Fabric mod that adds a Magic Egg - a throwable item that converts mobs into their spawn eggs.
+Throw an egg at a mob and it leaves its spawn egg behind. Throw an ender egg and you keep the mob itself, name, saddle and all.
 
 ## Screenshots
 
@@ -8,14 +8,12 @@ A Fabric mod that adds a Magic Egg - a throwable item that converts mobs into th
 ![Magic Egg Usage](img2.png)
 ![Magic Egg Recipe](img3.png)
 
-## Features
+## What It Does
 
-**Magic Egg**: A throwable projectile that instantly converts entities into spawn eggs
+**Magic Egg**: A throwable projectile that instantly converts mobs into spawn eggs
 - Throw it at any mob to remove them and drop their spawn egg
 - Works on any mob that has a spawn egg
-- Does NOT work on players (for obvious reasons)
-- Stacks up to 16
-- Grants advancements for your first capture and for producing a lava chicken
+- Grants an advancement for your first capture
 
 **Ender Egg**: the same throw, except it keeps the animal instead of the species
 
@@ -29,13 +27,13 @@ A magic egg thrown at a named, saddled, particularly coloured horse gives you ba
 
 ### Missing
 
-A throw that hits a block instead of a mob resolves in that order:
+A throw that hits a block instead of a mob:
 
 - **One time in four the egg doesn't break at all.** It lands as an item, to be picked up and thrown again
 - Of the ones that do break, one in four hatches something:
   - 6 in 8: **chickens** - anywhere from one to ninety-nine of them, mixed species and mixed ages, rolled per bird. Most flocks are a handful; roughly one miss in sixteen can run away with itself
   - 1 in 8: a random mob
-  - 1 in 8: one chicken on fire (a "lava chicken")
+  - 1 in 8: one chicken on fire (a "lava chicken"), which has an advancement of its own
 
 ## Learning It
 
@@ -66,16 +64,18 @@ A magic egg is an egg surrounded by alternating lapis lazuli and ender pearls. A
 | Y | Eye of Ender |
 | G | Egg (white, blue or brown) |
 
-## Pandorical
+## For server owners
+
+### Pandorical
 
 Pandorical is required on the server. Magic Egg registers its own assets through Pandorical's content sync, and uses Pandorical's `thrown_item` entity renderer to display the flying egg projectile on Pandorical-enabled clients.
 
 **The Pandorical mod must be installed client-side** to see the thrown egg rendered in flight.
 
-## Development
+### Development
 
 Installing and building are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).

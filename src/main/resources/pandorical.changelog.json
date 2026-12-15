@@ -1,8 +1,9 @@
 {
 	"overview": [
 		"A throwable egg that turns a mob into its spawn egg. Throw it at anything the game has a spawn egg for and it leaves one behind.",
-		"An ender egg keeps the mob itself: throw it at a named, saddled horse and you get that horse back. Neither works on players, for obvious reasons."
+		"An ender egg keeps the mob itself: throw it at a named, saddled horse and you get that horse back."
 	],
+	"group": "Creatures",
 	"versions": {
 		"2.1.9": [
 			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
