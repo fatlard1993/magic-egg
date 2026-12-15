@@ -42,8 +42,8 @@
 		"2.0.0": [
 			"With Village Quests installed, a cleric describes a recipe nobody would reach by experiment.",
 			"You keep what you gathered, and afterwards they ask what it looked like when you threw one.",
-			"Each egg recipe has its own advancement.",
-			"Advancements say their words instead of a key the client cannot resolve."
+			"Each egg recipe is learned on its own, once you have picked up what it takes.",
+			"Advancements show their names and descriptions instead of raw text keys."
 		],
 		"1.1.1": [
 			"Advancements for your first capture and for producing a lava chicken.",
