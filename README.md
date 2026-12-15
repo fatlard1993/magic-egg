@@ -31,7 +31,7 @@ A throw that hits a block instead of a mob:
 
 - **One time in four the egg doesn't break at all.** It lands as an item, to be picked up and thrown again
 - Of the ones that do break, one in four hatches something:
-  - 6 in 8: **chickens** - anywhere from one to ninety-nine of them, mixed species and mixed ages, rolled per bird. Most flocks are a handful; roughly one miss in sixteen can run away with itself
+  - 6 in 8: **chickens**, anywhere from one to ninety-nine of them, mixed species and mixed ages, rolled per bird. Most flocks are a handful; roughly one miss in sixteen can run away with itself
   - 1 in 8: a random mob
   - 1 in 8: one chicken on fire (a "lava chicken"), which has an advancement of its own
 
