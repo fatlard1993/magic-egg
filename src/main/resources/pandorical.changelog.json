@@ -9,9 +9,6 @@
 			"An ender egg's spawn egg glints and reads \"Ender-Bound Cow\", or the mob's name over \"Ender-Bound Cow\", instead of passing for a plain spawn egg.",
 			"A magic egg in flight is named, in a death message and on Block Tip, instead of showing its raw key."
 		],
-		"2.1.9": [
-			"Runs on Minecraft 26.4."
-		],
 		"2.1.8": [
 			"The magic and ender eggs are in the Combat tab after vanilla's blue egg, in place of a tab of their own."
 		],
