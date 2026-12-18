@@ -1,5 +1,7 @@
 # Magic Egg
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/magic-egg"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 Throw an egg at a mob and it leaves its spawn egg behind. Throw an ender egg and you keep the mob itself, name, saddle and all.
 
 ## Screenshots
