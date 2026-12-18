@@ -4,13 +4,11 @@
 
 Throw an egg at a mob and it leaves its spawn egg behind. Throw an ender egg and you keep the mob itself, name, saddle and all.
 
-## Screenshots
-
 ![Magic Egg](img.png)
 ![Magic Egg Usage](img2.png)
 ![Magic Egg Recipe](img3.png)
 
-## What It Does
+## What it does
 
 **Magic Egg**: A throwable projectile that instantly converts mobs into spawn eggs
 - Throw it at any mob to remove them and drop their spawn egg
@@ -37,17 +35,17 @@ A throw that hits a block instead of a mob:
   - 1 in 8: a random mob
   - 1 in 8: one chicken on fire (a "lava chicken"), which has an advancement of its own
 
-## Learning It
+## Learning it
 
 The recipe is four lapis, four ender pearls and an egg, in a particular arrangement, and nobody is going to arrive at that by experiment.
 
-So with [village-quests](https://github.com/fatlard1993/village-quests) installed, a cleric who trusts you will describe it and ask you to bring the pieces. Nothing is taken: you gathered exactly one magic egg's worth of materials, and the payoff is being able to make one on the walk home.
+So with [Village Quests](https://github.com/fatlard1993/village-quests) installed, a cleric who trusts you will describe it and ask you to bring the pieces. Nothing is taken: you gathered exactly one magic egg's worth of materials, and the payoff is being able to make one on the walk home.
 
-Then they ask you to throw it at something and come back and tell them, because knowing a recipe is not the same as knowing what a thing does. That second half only appears for someone already taught and not yet shown, so the two read as one conversation continued.
+Then they ask you to throw it at something and come back and tell them, because knowing a recipe is not the same as knowing what a thing does. That second half only appears for someone already taught and not yet shown.
 
 The ender egg is not part of that conversation. It is a variation on a recipe you have already been taught, and finding it is left to you.
 
-## Crafting Recipes
+## Crafting recipes
 
 A magic egg is an egg surrounded by alternating lapis lazuli and ender pearls. An ender egg is the same working with an eye of ender where the top pearl goes.
 
@@ -70,7 +68,7 @@ A magic egg is an egg surrounded by alternating lapis lazuli and ender pearls. A
 
 ### Pandorical
 
-Pandorical is required on the server. Magic Egg registers its own assets through Pandorical's content sync, and uses Pandorical's `thrown_item` entity renderer to display the flying egg projectile on Pandorical-enabled clients.
+[Fabric API](https://modrinth.com/mod/fabric-api) and [Pandorical](https://github.com/fatlard1993/pandorical) are required on the server. Magic Egg registers its own assets through Pandorical's content sync, and uses Pandorical's `thrown_item` entity renderer to display the flying egg projectile on Pandorical-enabled clients.
 
 **The Pandorical mod must be installed client-side** to see the thrown egg rendered in flight.
 
