@@ -4,9 +4,7 @@
 
 Throw an egg at a mob and it leaves its spawn egg behind. Throw an ender egg and you keep the mob itself, name, saddle and all.
 
-![Magic Egg](img.png)
-![Magic Egg Usage](img2.png)
-![Magic Egg Recipe](img3.png)
+![A sheep spawn egg lying in a flowery meadow where a sheep stood, the rest of the flock grazing round it](screenshots/meadow.jpg)
 
 ## What it does
 
@@ -48,6 +46,8 @@ The ender egg is not part of that conversation. It is a variation on a recipe yo
 ## Crafting recipes
 
 A magic egg is an egg surrounded by alternating lapis lazuli and ender pearls. An ender egg is the same working with an eye of ender where the top pearl goes.
+
+![The magic egg recipe in a crafting grid: an egg in the middle, ender pearls at the sides and lapis lazuli in the corners](screenshots/recipe.png)
 
 ```
  Magic Egg      Ender Egg
