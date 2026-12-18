@@ -41,7 +41,7 @@ So with [Village Quests](https://github.com/fatlard1993/village-quests) installe
 
 Then they ask you to throw it at something and come back and tell them, because knowing a recipe is not the same as knowing what a thing does. That second half only appears for someone already taught and not yet shown.
 
-The ender egg is not part of that conversation. It is a variation on a recipe you have already been taught, and finding it is left to you.
+The ender egg is not part of that conversation. It is an ordinary recipe, in your recipe book once you have picked up any of its ingredients, and written out below.
 
 ## Crafting recipes
 
