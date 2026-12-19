@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"main": [
 			"justfatlard.magic_egg.Main"
+		],
+		"pvp-dimensions-game": [
+			"justfatlard.magic_egg.roundup.Roundup"
 		]
 	},
 	"depends": {
@@ -27,7 +30,8 @@
 		"pandorical": ">=15.0.0"
 	},
 	"suggests": {
-		"village-quests-justfatlard": "*"
+		"village-quests-justfatlard": "*",
+		"pvp-dimensions-justfatlard": "*"
 	},
 	"custom": {
 		"modmenu": {

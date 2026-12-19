@@ -133,6 +133,10 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 		Level world = this.level();
 		if (world instanceof ServerLevel serverWorld) {
 			EntityType<?> entityType = hitEntity.getType();
+			ServerPlayer thrower = this.getOwner() instanceof ServerPlayer owner ? owner : null;
+			if (thrower != null && Catches.refused(thrower, hitEntity)) {
+				return;
+			}
 
 			var spawnEggHolder = SpawnEggItem.byId(entityType);
 
@@ -144,13 +148,15 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 					bind(serverWorld, hitEntity, spawnEggStack);
 				}
 
-				hitEntity.spawnAtLocation(serverWorld, spawnEggStack);
+				if (thrower == null || !Catches.taken(thrower, hitEntity, spawnEggStack)) {
+					hitEntity.spawnAtLocation(serverWorld, spawnEggStack);
+				}
 				hitEntity.discard();
 
-				if (this.getOwner() instanceof ServerPlayer player) {
-					Main.MOB_CAPTURE_CRITERION.trigger(player);
+				if (thrower != null) {
+					Main.MOB_CAPTURE_CRITERION.trigger(thrower);
 					// Same moment, second audience: a villager asked to be told.
-					justfatlard.magic_egg.quest.EggLore.recordCatch(serverWorld, player.getUUID());
+					justfatlard.magic_egg.quest.EggLore.recordCatch(serverWorld, thrower.getUUID());
 				}
 			}
 		}

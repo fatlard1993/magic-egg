@@ -1,0 +1,195 @@
+package justfatlard.magic_egg.roundup;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import justfatlard.magic_egg.Main;
+import justfatlard.magic_egg.MagicEggEntity;
+import justfatlard.pandorical.gametest.Smoke;
+import justfatlard.pvp_dimensions.api.GameRun;
+import justfatlard.pvp_dimensions.arena.Arena;
+import justfatlard.pvp_dimensions.arena.Arenas;
+import justfatlard.pvp_dimensions.arena.Games;
+import justfatlard.pvp_dimensions.arena.Goals;
+import justfatlard.pvp_dimensions.preset.Preset;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.panda.Panda;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * A round-up played through: the field fills, a panda is caught with a real magic egg and only
+ * carried, let out in the wrong place it is refused, let out in the player's own pen it is banked,
+ * a banked panda cannot be caught again nor wander off, and when time runs out the most points win.
+ */
+public final class RoundupPlays implements FabricClientGameTest {
+	private static final int PANDA = 5;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		Smoke.run(context, Main.MOD_ID, session -> {
+			AtomicReference<String> arenaId = new AtomicReference<>();
+			session.onServer(server -> {
+				Roundup game = (Roundup) Games.game(Roundup.ID);
+				check(game != null, "the round-up is not among the games: " + Games.games());
+				Preset preset = Games.kind(game);
+				check(preset.game.equals(Roundup.ID) && !preset.pvp, "the starting preset was not read: " + preset.game + ", pvp " + preset.pvp);
+				preset.waitingRoom = false;
+				preset.settings.put(Roundup.MOBS.key(), "8");
+				Arenas.Pending pending = Arenas.start(server, session.player(), "roundup-test", preset,
+					new Arenas.Start(Arenas.Invite.NOBODY, List.of(), false, true), complaint -> {
+						throw new AssertionError("the arena would not start: " + complaint);
+					});
+				check(pending != null, "no arena");
+			});
+			waitFor(session, server -> {
+				Arena arena = Arenas.of(session.player());
+				if (arena == null || arena.phase != Arena.Phase.LIVE || pen(arena, session.player()) == null) return false;
+				arenaId.set(arena.id);
+				return true;
+			}, 2400, "the round-up never went live with a pen for the player");
+
+			waitFor(session, server -> field(server, arenaId.get()) >= 8, 200, "the field never filled to 8 mobs");
+
+			// A catch with a real egg, through the mod's own throw: carried, not banked.
+			AtomicReference<Panda> panda = new AtomicReference<>();
+			session.onServer(server -> {
+				ServerPlayer player = session.player();
+				check(player.getInventory().countItem(Main.MAGIC_EGG_ITEM) > 0, "the kit gave no magic eggs");
+				ServerLevel level = (ServerLevel) player.level();
+				Panda caught = EntityTypes.PANDA.spawn(level, player.blockPosition().offset(4, 0, 0), EntitySpawnReason.COMMAND);
+				check(caught != null, "no panda");
+				caught.setNoAi(true);
+				panda.set(caught);
+				throwAt(player, caught);
+			});
+			waitFor(session, server -> panda.get().isRemoved(), 100, "the egg never caught the panda");
+			session.onServer(server -> {
+				ServerPlayer player = session.player();
+				check(player.getInventory().countItem(Items.PANDA_SPAWN_EGG) == 1, "the panda's egg did not go to its catcher");
+				check(Roundup.carried(player) == PANDA, "a panda is carried as " + Roundup.carried(player));
+				String status = Goals.status(arena(server, arenaId.get()), player.getUUID());
+				check(("Carrying " + PANDA + ", banked 0").equals(status), "the status reads " + status);
+			});
+
+			// Out in the field it is refused; in the player's own pen it is banked and stays.
+			session.onServer(server -> {
+				ServerPlayer player = session.player();
+				ServerLevel level = (ServerLevel) player.level();
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), player);
+				hold(player, Items.PANDA_SPAWN_EGG);
+				BlockPos away = pen.middle.offset(0, -1, Roundup.REACH + 6);
+				check(click(player, level, away) == InteractionResult.FAIL, "an egg let out in the field was not refused");
+				check(player.getInventory().countItem(Items.PANDA_SPAWN_EGG) == 1, "the refused egg was used up");
+				check(click(player, level, pen.middle.offset(1, -1, 1)).consumesAction(), "the pen did not take the panda");
+				check(player.getInventory().countItem(Items.PANDA_SPAWN_EGG) == 0, "the banked egg was not used up");
+				check(pen.banked == PANDA, "the pen banked " + pen.banked);
+				String status = Goals.status(arena(server, arenaId.get()), player.getUUID());
+				check(("Carrying 0, banked " + PANDA).equals(status), "after banking the status reads " + status);
+				List<Panda> penned = level.getEntitiesOfClass(Panda.class, new AABB(pen.middle).inflate(Roundup.REACH + 1),
+					mob -> mob.entityTags().contains(Roundup.PENNED));
+				check(penned.size() == 1, "the pen holds " + penned.size() + " banked pandas");
+				panda.set(penned.getFirst());
+				throwAt(player, panda.get());
+			});
+			session.waitTicks(40);
+			session.onServer(server -> {
+				check(!panda.get().isRemoved(), "a banked panda was caught again");
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), session.player());
+				panda.get().teleportTo(pen.middle.getX() + 12.5, pen.middle.getY(), pen.middle.getZ() + 0.5);
+			});
+			waitFor(session, server -> pen(arena(server, arenaId.get()), session.player()).inside(panda.get()), 80,
+				"a banked panda that got out was not brought back");
+
+			// Time's up: the only pen with points wins.
+			session.onServer(server -> {
+				Roundup game = (Roundup) Games.game(Roundup.ID);
+				GameRun run = game.run(arenaId.get());
+				check(run != null, "the game has no run for its arena");
+				check(game.timeUp(run), "time ran out with " + PANDA + " banked and nobody crowned");
+			});
+			waitFor(session, server -> Arenas.of(session.player()) == null || arena(server, arenaId.get()) == null
+				|| arena(server, arenaId.get()).phase != Arena.Phase.LIVE, 400, "the arena did not close on the win");
+			session.onServer(server -> {
+				Arena arena = arena(server, arenaId.get());
+				if (arena != null) Arenas.end(server, arena, "the test is done");
+			});
+		});
+		System.out.println("[magic-egg test] PASSED RoundupPlays");
+	}
+
+	/** An egg dropped onto the mob from just above it, owned by the player, so the throw is the mod's own. */
+	private static void throwAt(ServerPlayer player, Mob mob) {
+		ServerLevel level = (ServerLevel) mob.level();
+		MagicEggEntity egg = new MagicEggEntity(level, player, new ItemStack(Main.MAGIC_EGG_ITEM));
+		egg.setPos(mob.getX(), mob.getBoundingBox().maxY + 1.0, mob.getZ());
+		egg.setDeltaMovement(0, -0.8, 0);
+		level.addFreshEntity(egg);
+	}
+
+	private static void hold(ServerPlayer player, net.minecraft.world.item.Item item) {
+		int slot = player.getInventory().findSlotMatchingItem(new ItemStack(item));
+		ItemStack stack = player.getInventory().getItem(slot).copy();
+		player.getInventory().removeItemNoUpdate(slot);
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+	}
+
+	private static InteractionResult click(ServerPlayer player, ServerLevel level, BlockPos pos) {
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+		return player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+	}
+
+	private static Roundup.Pen pen(Arena arena, ServerPlayer player) {
+		Roundup game = (Roundup) Games.game(Roundup.ID);
+		return arena == null || game == null ? null : game.pen(arena.id, player);
+	}
+
+	private static Arena arena(MinecraftServer server, String id) {
+		for (Arena arena : Arenas.running(server)) if (arena.id.equals(id)) return arena;
+		return null;
+	}
+
+	private static int field(MinecraftServer server, String id) {
+		Arena arena = arena(server, id);
+		if (arena == null) return 0;
+		ServerLevel level = Arenas.level(server, arena);
+		Roundup game = (Roundup) Games.game(Roundup.ID);
+		GameRun run = game.run(id);
+		if (level == null || run == null) return 0;
+		BlockPos corner = run.at(0, level.getMinY(), 0);
+		AABB ground = new AABB(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + run.width(), level.getMaxY(), corner.getZ() + run.width());
+		return level.getEntitiesOfClass(Mob.class, ground, mob -> mob.entityTags().contains(Roundup.FIELD)).size();
+	}
+
+	private static void waitFor(Smoke.Session session, Function<MinecraftServer, Boolean> done, int ticks, String otherwise) {
+		for (int waited = 0; waited < ticks; waited += 5) {
+			if (ask(session, done)) return;
+			session.waitTicks(5);
+		}
+		if (!ask(session, done)) throw new AssertionError(otherwise);
+	}
+
+	private static <T> T ask(Smoke.Session session, Function<MinecraftServer, T> question) {
+		AtomicReference<T> answer = new AtomicReference<>();
+		session.onServer(server -> answer.set(question.apply(server)));
+		return answer.get();
+	}
+
+	private static void check(boolean holds, String otherwise) {
+		if (!holds) throw new AssertionError(otherwise);
+	}
+}

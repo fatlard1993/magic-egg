@@ -1,0 +1,28 @@
+{
+  "pvp_preset": 1,
+  "needs": [],
+  "preset": {
+    "name": "Round-up",
+    "icon": "magic-egg-justfatlard:magic_egg",
+    "goal": "game",
+    "game": "magic-egg-justfatlard:roundup",
+    "pvp": false,
+    "mode": "ffa",
+    "game_mode": "adventure",
+    "entry_kit": [
+      {"slot": 0, "item": {"id": "magic-egg-justfatlard:magic_egg", "count": 16}},
+      {"slot": 8, "item": {"id": "minecraft:bread", "count": 8}}
+    ],
+    "respawn_kit": "entry",
+    "mobs": "off",
+    "life": 10,
+    "size": 4,
+    "world": "overworld",
+    "shape": "flat",
+    "flat_features": false,
+    "structures": false,
+    "biome": "minecraft:plains",
+    "weather": "clear",
+    "spawn": "center"
+  }
+}

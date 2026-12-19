@@ -3,18 +3,20 @@
 	"id": "magic-egg-gametest",
 	"version": "1.0.0",
 	"name": "Magic Egg smoke test",
-	"description": "Loads the mod, joins a world, and fails if anything on the way threw.",
+	"description": "Loads the mod, joins a world, and plays a round-up of PvP Dimensions through.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"justfatlard.magic_egg.gametest.SmokeTest",
 			"justfatlard.magic_egg.gametest.CreativeTabPlacing",
-			"justfatlard.magic_egg.gametest.EnderBound"
+			"justfatlard.magic_egg.gametest.EnderBound",
+			"justfatlard.magic_egg.roundup.RoundupPlays"
 		]
 	},
 	"depends": {
 		"magic-egg-justfatlard": "*",
-		"fabric-client-gametest-api-v1": "*"
+		"fabric-client-gametest-api-v1": "*",
+		"pvp-dimensions-justfatlard": "*"
 	}
 }

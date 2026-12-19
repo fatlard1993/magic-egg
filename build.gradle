@@ -95,3 +95,26 @@ jar {
 
 // Smoke and full gametests, configured once for the whole suite in Pandorical.
 apply from: file("../pandorical/gametest.gradle")
+
+dependencies {
+	// Round-up is a game of PvP Dimensions, compiled against its jar and declared as its entrypoint,
+	// so it loads only where that mod is installed. On the tests' classpath to play it through.
+	def pvpDimensionsProperties = file("../pvp-dimensions/gradle.properties")
+	if (!pvpDimensionsProperties.exists()) {
+		throw new GradleException("pvp-dimensions is not beside this mod. Clone it into ../pvp-dimensions" +
+			" and run `mc-build pvp-dimensions`: Round-up compiles against its API.")
+	}
+	def pvpDimensionsVersion = new Properties().with {
+		pvpDimensionsProperties.withInputStream { load(it) }
+		getProperty("mod_version")
+	}
+	def pvpDimensionsJar = file("../pvp-dimensions/build/libs/pvp-dimensions-justfatlard-${pvpDimensionsVersion}.jar")
+	if (!pvpDimensionsJar.exists()) {
+		throw new GradleException("pvp-dimensions ${pvpDimensionsVersion} is not built. Run" +
+			" `mc-build pvp-dimensions` (or ./gradlew build in ../pvp-dimensions) first:" +
+			" Round-up compiles against its API.")
+	}
+	compileOnly files(pvpDimensionsJar)
+	gametestCompileOnly files(pvpDimensionsJar)
+	gametestRuntimeOnly files(pvpDimensionsJar)
+}
