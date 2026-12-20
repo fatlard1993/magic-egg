@@ -37,4 +37,4 @@ The built jar will be in `build/libs/`.
 xvfb-run -a -s "-screen 0 2048x1152x24" ./gradlew runClientGameTest -Ptest.level=full
 ```
 
-`RoundupPlays` starts a round-up from its own preset and plays it through: the field fills, a panda is caught with a real egg and only carried, refused in the field, banked in the player's pen, kept from being caught again or wandering off, and time running out crowns the player.
+`RoundupPlays` starts a round-up from its own preset and plays it through: the field fills, a panda is caught with a real egg and only carried, refused in the field, banked in the player's pen, kept from being caught again or wandering off, and time running out crowns the player. With `-Ppictures` it also takes the round-up page's picture once the panda is banked, `screenshots/roundup`, cropped with `mc-shots --crop 250,0,1920,1080`. It plays in its own world rather than `Smoke.run`'s, whose session does not hand out the connection a picture is taken through.

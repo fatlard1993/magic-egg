@@ -5,7 +5,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import justfatlard.magic_egg.Main;
 import justfatlard.magic_egg.MagicEggEntity;
+import java.util.Set;
+import justfatlard.pandorical.api.PandoricalApi;
+import justfatlard.pandorical.gametest.Pictures;
 import justfatlard.pandorical.gametest.Smoke;
+import justfatlard.pandorical.notice.Notices;
 import justfatlard.pvp_dimensions.api.GameRun;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
@@ -14,6 +18,8 @@ import justfatlard.pvp_dimensions.arena.Goals;
 import justfatlard.pvp_dimensions.preset.Preset;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -41,7 +47,13 @@ public final class RoundupPlays implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		Smoke.run(context, Main.MOD_ID, session -> {
+		// Its own world rather than Smoke.run's, which keeps the connection the docs' picture is taken through.
+		if (!Smoke.full()) return;
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			TestServerConnection connection = world.getConnection();
+			connection.waitForChunksRender();
+			world.getServer().waitFor(server -> PandoricalApi.isAvailable(connection.getServerPlayer()));
+			Play session = new Play(context, world, connection);
 			AtomicReference<String> arenaId = new AtomicReference<>();
 			session.onServer(server -> {
 				Roundup game = (Roundup) Games.game(Roundup.ID);
@@ -104,8 +116,9 @@ public final class RoundupPlays implements FabricClientGameTest {
 					mob -> mob.entityTags().contains(Roundup.PENNED));
 				check(penned.size() == 1, "the pen holds " + penned.size() + " banked pandas");
 				panda.set(penned.getFirst());
-				throwAt(player, panda.get());
 			});
+			if (Pictures.wanted()) shoot(session);
+			session.onServer(server -> throwAt(session.player(), panda.get()));
 			session.waitTicks(40);
 			session.onServer(server -> {
 				check(!panda.get().isRemoved(), "a banked panda was caught again");
@@ -128,8 +141,79 @@ public final class RoundupPlays implements FabricClientGameTest {
 				Arena arena = arena(server, arenaId.get());
 				if (arena != null) Arenas.end(server, arena, "the test is done");
 			});
-		});
+			context.waitTicks(40);
+		}
+		// Closing a world while it is still coming out of a pause deadlocks the harness's tick lock.
+		context.waitTicks(10);
 		System.out.println("[magic-egg test] PASSED RoundupPlays");
+	}
+
+	/**
+	 * The round-up page's picture: a round under way, seen from behind the player's pen with the
+	 * banked panda in it and the field of loose mobs beyond, the scoreboard line in the corner.
+	 * Moved by the server, not by /tp, which the arena takes for leaving and asks about first.
+	 */
+	private static void shoot(Play session) {
+		AtomicReference<Vec3> back = new AtomicReference<>();
+		session.onServer(server -> {
+			ServerPlayer player = session.player();
+			back.set(player.position());
+			Roundup.Pen pen = pen(arena(server, arenaId(server, player)), player);
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Main.MAGIC_EGG_ITEM, 12));
+			// From the field side: the pen is set a few blocks in from the arena's edge, and standing
+			// beyond it is standing outside. Aimed past the pen rather than at it, so the crosshair
+			// sits on the field and not over the panda.
+			aim(player, Vec3.atBottomCenterOf(pen.middle.offset(2, 4, Roundup.REACH + 6)), Vec3.atCenterOf(pen.middle.offset(-12, -1, -6)));
+		});
+		session.context().setScreen(() -> null);
+		// Long enough for the catch's advancement toast to have gone.
+		session.waitTicks(140);
+		boolean hidden = session.context().computeOnClient(client -> client.gui.hud.isHidden());
+		if (hidden) session.context().runOnClient(client -> client.gui.hud.toggle());
+		// The round's own HUD is the point, but not the notice badge, which Pictures.stage would hold back.
+		session.context().runOnClient(client -> holdBadge(true));
+		Pictures.shoot(session.context(), session.connection(), "roundup");
+		session.context().runOnClient(client -> holdBadge(false));
+		if (hidden) session.context().runOnClient(client -> client.gui.hud.toggle());
+		session.onServer(server -> {
+			ServerPlayer player = session.player();
+			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			player.teleportTo(player.level(), back.get().x, back.get().y, back.get().z, Set.of(), player.getYRot(), player.getXRot(), true);
+		});
+	}
+
+	/** Pandorical's client HUD is not on the tests' compile classpath, only at run time, so it is reached by name. */
+	private static void holdBadge(boolean held) {
+		try {
+			Class.forName("justfatlard.pandorical.client.hud.HudRenderer")
+				.getMethod("withhold", String.class, boolean.class).invoke(null, Notices.BADGE, held);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError("could not hold back the notice badge", e);
+		}
+	}
+
+	private static String arenaId(MinecraftServer server, ServerPlayer player) {
+		Arena arena = Arenas.of(player);
+		return arena == null ? "" : arena.id;
+	}
+
+	/** The player stood at one place and looking at another, from eye height. */
+	private static void aim(ServerPlayer player, Vec3 from, Vec3 at) {
+		double dx = at.x - from.x;
+		double dy = at.y - (from.y + player.getEyeHeight());
+		double dz = at.z - from.z;
+		float yaw = (float) -Math.toDegrees(Math.atan2(dx, dz));
+		float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+		player.teleportTo((ServerLevel) player.level(), from.x, from.y, from.z, Set.of(), yaw, pitch, true);
+	}
+
+	/** A world with a player in it, for the length of the test. */
+	private record Play(ClientGameTestContext context, TestSingleplayerContext world, TestServerConnection connection) {
+		ServerPlayer player() { return connection.getServerPlayer(); }
+
+		void waitTicks(int ticks) { context.waitTicks(ticks); }
+
+		void onServer(java.util.function.Consumer<MinecraftServer> what) { world.getServer().runOnServer(what::accept); }
 	}
 
 	/** An egg dropped onto the mob from just above it, owned by the player, so the throw is the mod's own. */
@@ -175,7 +259,7 @@ public final class RoundupPlays implements FabricClientGameTest {
 		return level.getEntitiesOfClass(Mob.class, ground, mob -> mob.entityTags().contains(Roundup.FIELD)).size();
 	}
 
-	private static void waitFor(Smoke.Session session, Function<MinecraftServer, Boolean> done, int ticks, String otherwise) {
+	private static void waitFor(Play session, Function<MinecraftServer, Boolean> done, int ticks, String otherwise) {
 		for (int waited = 0; waited < ticks; waited += 5) {
 			if (ask(session, done)) return;
 			session.waitTicks(5);
@@ -183,7 +267,7 @@ public final class RoundupPlays implements FabricClientGameTest {
 		if (!ask(session, done)) throw new AssertionError(otherwise);
 	}
 
-	private static <T> T ask(Smoke.Session session, Function<MinecraftServer, T> question) {
+	private static <T> T ask(Play session, Function<MinecraftServer, T> question) {
 		AtomicReference<T> answer = new AtomicReference<>();
 		session.onServer(server -> answer.set(question.apply(server)));
 		return answer.get();

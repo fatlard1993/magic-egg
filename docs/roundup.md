@@ -2,6 +2,8 @@
 
 With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) on the server, magic eggs have a game of their own. The field fills with animals and a few rarer ones, everyone gets a stack of magic eggs, and whoever brings home the most wins.
 
+![A round-up under way: a panda banked behind the fence of a red pen, a donkey loose on the open field beyond, the round's clock running down at the top and "Carrying 0, banked 5" over the hotbar of magic eggs](../screenshots/roundup.jpg)
+
 An admin makes a preset of it under **From other mods** among the kinds of match, and starts it like any arena. It starts as a free-for-all on open plains for ten minutes, with nobody able to hurt anybody else; teams, ground and time are all the preset's to change.
 
 ## Playing it
