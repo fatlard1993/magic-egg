@@ -10,7 +10,6 @@ import justfatlard.magic_egg.Main;
 import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.api.GameRun;
 import justfatlard.pvp_dimensions.api.Setting;
-import justfatlard.pvp_dimensions.arena.Mobs;
 import justfatlard.pvp_dimensions.preset.TeamColors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
@@ -230,7 +229,7 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 			Math.clamp(pos.getZ(), mine.middle.getZ() - REACH + 1, mine.middle.getZ() + REACH - 1));
 		Entity mob = type.create(level, EntityType.createDefaultStackConfig(level, held, player), spot, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
 		if (mob == null) return InteractionResult.FAIL;
-		pen(mob, mine);
+		pen(run, mob, mine);
 		level.addFreshEntityWithPassengers(mob);
 		held.consume(1, player);
 		int points = Herd.points(type);
@@ -299,10 +298,8 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 
 	/** The run this player is playing a round-up in, or null. */
 	private @Nullable State playing(ServerPlayer player) {
-		for (State state : states.values()) {
-			if (state.run.players().contains(player)) return state;
-		}
-		return null;
+		GameRun run = GameRun.of(player);
+		return run == null ? null : states.get(run.id());
 	}
 
 	/** Points in the spawn eggs this player holds: caught, and not yet banked. */
@@ -339,7 +336,7 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 			mob.setPersistenceRequired();
 			mob.addTag(FIELD);
 			// The arena turns away any monster that is not its own.
-			if (kind.monster()) mob.addTag(Mobs.OURS);
+			if (kind.monster()) run.keep(mob);
 			level.addFreshEntityWithPassengers(mob);
 			made++;
 		}
@@ -353,7 +350,7 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 	}
 
 	/** Made a banked mob: kept, unhurt, and a monster kept still. */
-	private static void pen(Entity mob, Pen pen) {
+	private static void pen(GameRun run, Entity mob, Pen pen) {
 		mob.removeTag(FIELD);
 		for (String tag : List.copyOf(mob.entityTags())) if (tag.startsWith(PEN)) mob.removeTag(tag);
 		mob.addTag(PENNED);
@@ -363,7 +360,7 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 			kept.setPersistenceRequired();
 			if (kept.getType().getCategory() == MobCategory.MONSTER) {
 				kept.setNoAi(true);
-				kept.addTag(Mobs.OURS);
+				run.keep(kept);
 			}
 		}
 	}
