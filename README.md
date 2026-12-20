@@ -17,6 +17,8 @@ Throw an egg at a mob and it leaves its spawn egg behind. Throw an ender egg and
 
 With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) installed, an admin can start a round-up: the field fills with animals, everyone catches them with magic eggs, and a catch only scores once it is let out in your own pen. The most points banked when time runs out wins.
 
+PvP Dimensions' **Guess who** game can draw the magic egg as one of its suspects, too.
+
 ## Learn more
 
 - [The magic egg and the ender egg](docs/eggs.md): what each keeps of the mob it hits, how an ender-bound egg is named, and what a miss hatches.
