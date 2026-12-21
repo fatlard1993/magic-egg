@@ -61,6 +61,7 @@ public final class RoundupPlays implements FabricClientGameTest {
 				Preset preset = Games.kind(game);
 				check(preset.game.equals(Roundup.ID) && !preset.pvp, "the starting preset was not read: " + preset.game + ", pvp " + preset.pvp);
 				preset.waitingRoom = false;
+				preset.rounds = 2;
 				preset.settings.put(Roundup.MOBS.key(), "8");
 				Arenas.Pending pending = Arenas.start(server, session.player(), "roundup-test", preset,
 					new Arenas.Start(Arenas.Invite.NOBODY, List.of(), false, true), complaint -> {
@@ -140,8 +141,22 @@ public final class RoundupPlays implements FabricClientGameTest {
 				check(run != null, "the game has no run for its arena");
 				check(game.timeUp(run), "time ran out with " + PANDA + " banked and nobody crowned");
 			});
-			waitFor(session, server -> Arenas.of(session.player()) == null || arena(server, arenaId.get()) == null
-				|| arena(server, arenaId.get()).phase != Arena.Phase.LIVE, 400, "the arena did not close on the win");
+			// The second round starts afresh: a new pen, nothing banked in it, the last round's herd gone.
+			waitFor(session, server -> {
+				Arena arena = arena(server, arenaId.get());
+				return arena != null && arena.round == 2 && arena.phase == Arena.Phase.LIVE && arena.closesAt == 0
+					&& pen(arena, session.player()) != null;
+			}, 900, "the second round never started with a pen for the player");
+			session.onServer(server -> {
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), session.player());
+				check(pen.banked == 0, "the second round's pen starts with " + pen.banked + " banked");
+				check(panda.get().isRemoved(), "the first round's banked panda is still about");
+				ServerLevel level = (ServerLevel) session.player().level();
+				int penned = level.getEntitiesOfClass(Mob.class, new AABB(pen.middle).inflate(64), mob -> mob.entityTags().contains(Roundup.PENNED)).size();
+				check(penned == 0, penned + " banked mobs carried into the second round");
+				check(!level.getBlockState(pen.middle.offset(Roundup.REACH, 0, 0)).isAir() || !level.getBlockState(pen.middle.offset(Roundup.REACH, 1, 0)).isAir(),
+					"the second round's pen has no wall");
+			});
 			session.onServer(server -> {
 				Arena arena = arena(server, arenaId.get());
 				if (arena != null) Arenas.end(server, arena, "the test is done");

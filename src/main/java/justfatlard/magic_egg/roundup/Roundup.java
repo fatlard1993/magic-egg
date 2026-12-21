@@ -285,6 +285,12 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 
 	@Override
 	public void end(GameRun run) {
+		// The herd goes with the round, penned or loose, so a next round starts on an empty field.
+		ServerLevel level = run.level();
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, ground(run),
+				mob -> mob.entityTags().contains(FIELD) || mob.entityTags().contains(PENNED))) {
+			mob.discard();
+		}
 		states.remove(run.id());
 	}
 
