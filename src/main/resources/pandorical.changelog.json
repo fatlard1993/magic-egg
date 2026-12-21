@@ -5,6 +5,10 @@
 	],
 	"group": "Creatures",
 	"versions": {
+		"2.2.1": [
+			"Round-up keeps its monsters through the arena's own call, and finds a player's run by them.",
+			"In a round-up you start right beside your own pen, its colour across your screen."
+		],
 		"2.2.0": [
 			"Round-up, with PvP Dimensions: the field fills with animals and a few rarer ones, everyone catches them with magic eggs, and a catch only scores once it is let out in your own pen. Most points banked when time runs out wins.",
 			"Rarer mobs are worth more, from a point for a chicken to six for a sniffer. Settings for how many mobs roam at once and whether monsters are in the mix."
