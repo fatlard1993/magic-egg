@@ -178,8 +178,22 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 		State state = state(run);
 		Pen pen = penFor(run, state, player);
 		if (pen == null) return;
+		String colour = TeamColors.of(pen.colour).name();
+		run.title(player, colour + " pen", (pen.side.startsWith("team") ? "Your team's" : "Yours") + ", right beside you: let your catches out in it");
 		player.sendSystemMessage(Component.literal((pen.side.startsWith("team") ? "Your team's pen" : "Your pen") + " is the "
-			+ TeamColors.of(pen.colour).name().toLowerCase() + " one. Let your catches out in it to bank them."));
+			+ colour.toLowerCase() + " one, beside where you start. Let your catches out in it to bank them."));
+	}
+
+	/** Just outside the side's own pen, on the side facing the middle, so the first thing seen is whose it is. */
+	@Override
+	public @Nullable BlockPos home(GameRun run, ServerPlayer player) {
+		Pen pen = penFor(run, state(run), player);
+		if (pen == null) return null;
+		BlockPos middle = run.at(run.width() / 2, pen.middle.getY(), run.width() / 2);
+		int dx = Integer.signum(middle.getX() - pen.middle.getX());
+		int dz = Integer.signum(middle.getZ() - pen.middle.getZ());
+		if (dx == 0 && dz == 0) dz = 1;
+		return pen.middle.offset(dx * (REACH + 2), 0, dz * (REACH + 2));
 	}
 
 	@Override

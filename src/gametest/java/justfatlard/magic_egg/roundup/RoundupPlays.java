@@ -75,6 +75,11 @@ public final class RoundupPlays implements FabricClientGameTest {
 				return true;
 			}, 2400, "the round-up never went live with a pen for the player");
 
+			session.onServer(server -> {
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), session.player());
+				double away = Math.sqrt(session.player().blockPosition().distSqr(pen.middle));
+				check(away <= Roundup.REACH + 6, "the player was set down " + (int) away + " blocks from their own pen");
+			});
 			waitFor(session, server -> field(server, arenaId.get()) >= 8, 200, "the field never filled to 8 mobs");
 
 			// A catch with a real egg, through the mod's own throw: carried, not banked.
