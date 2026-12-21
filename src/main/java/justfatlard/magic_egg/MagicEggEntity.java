@@ -316,17 +316,26 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 	}
 
 	private void spawnRandomMob(ServerLevel serverWorld) {
+		Entity entity = randomMob(serverWorld, this.random);
+		if (entity == null) return;
+		entity.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+		serverWorld.addFreshEntity(entity);
+	}
+
+	/**
+	 * A creature of any kind with a spawn egg, made but not yet placed. Boats, minecarts and the like
+	 * have spawn eggs too, and a miss hatches a creature, never a vehicle: a pick that comes out as
+	 * anything but a mob is thrown back and another drawn. Null if none came up.
+	 */
+	public static @org.jspecify.annotations.Nullable Entity randomMob(ServerLevel serverWorld, net.minecraft.util.RandomSource random) {
 		List<EntityType<?>> spawnableTypes = BuiltInRegistries.ENTITY_TYPE.stream()
 			.filter(type -> SpawnEggItem.byId(type).isPresent())
 			.collect(Collectors.toList());
-
-		if (!spawnableTypes.isEmpty()) {
-			EntityType<?> randomType = spawnableTypes.get(this.random.nextInt(spawnableTypes.size()));
+		for (int tries = 0; tries < 16 && !spawnableTypes.isEmpty(); tries++) {
+			EntityType<?> randomType = spawnableTypes.get(random.nextInt(spawnableTypes.size()));
 			Entity entity = randomType.create(serverWorld, EntitySpawnReason.TRIGGERED);
-			if (entity != null) {
-				entity.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-				serverWorld.addFreshEntity(entity);
-			}
+			if (entity instanceof net.minecraft.world.entity.Mob) return entity;
 		}
+		return null;
 	}
 }
