@@ -21,10 +21,10 @@ When the time runs out, every side's points are told in chat, most first, and th
 |---|---|
 | 1 | chicken, pig, sheep, cow, rabbit, and anything else caught in the arena |
 | 2 | goat, armadillo, horse, donkey, llama |
-| 3 | fox, camel |
+| 3 | camel |
 | 4 | ocelot, mooshroom, parrot |
-| 5 | panda |
-| 6 | sniffer |
+| 5 | fox, panda |
+| 6 | sniffer, and a bat, which never comes on the field but may fly in |
 
 With monsters on: husk 2, spider 3, creeper 3, witch 5. They are the ones the sun doesn't burn, and they fight back.
 
