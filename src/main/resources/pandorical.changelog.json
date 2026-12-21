@@ -5,6 +5,11 @@
 	],
 	"group": "Creatures",
 	"versions": {
+		"2.2.2": [
+			"A round-up's second round starts afresh: new pens, nothing banked, and the last round's animals gone.",
+			"When time runs out in a round-up every side's points are told, most first, and a catch you bank shows its points above your hotbar instead of in everyone's chat.",
+			"In a round-up a fox is worth 5 points and a bat, which may fly in, 6."
+		],
 		"2.2.1": [
 			"Round-up keeps its monsters through the arena's own call, and finds a player's run by them.",
 			"In a round-up you start right beside your own pen, its colour across your screen."
