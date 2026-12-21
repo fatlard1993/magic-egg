@@ -13,7 +13,7 @@ An admin makes a preset of it under **From other mods** among the kinds of match
 - **Bank.** Each player, or each team, has a pen: a fence round a floor in your colour, with a post of the colour at each corner. Use a spawn egg on your own pen and the mob comes out inside it, and its points are banked. Other pens, and the open field, refuse it.
 - **Kept.** A banked mob stays put. It can't be hurt or caught again, one that gets out is brought back, and a banked monster stands still.
 
-When the time runs out, the side with the most points banked wins. A tie, or nobody having banked anything, ends with no winner.
+When the time runs out, every side's points are told in chat, most first, and the side with the most banked wins. A catch let out in your pen shows its points above your hotbar. A tie, or nobody having banked anything, ends with no winner.
 
 ## What each is worth
 

@@ -250,7 +250,8 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 		mine.banked += points;
 		save(run, state);
 		level.playSound(null, spot, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
-		run.tell(player.getName().getString() + " banked " + article(type) + " for " + points + (points == 1 ? " point" : " points"));
+		// Above the hotbar and the banker's own, not chat: the scoreboard already shows every pen's total.
+		player.sendOverlayMessage(Component.literal("Banked " + article(type) + ": +" + points + (points == 1 ? " point" : " points") + ", " + mine.banked + " in all"));
 		return InteractionResult.SUCCESS;
 	}
 
@@ -276,11 +277,26 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 				tied = true;
 			}
 		}
+		run.tell("Final: " + tally(state, players));
 		if (best == null || best.banked <= 0 || tied) return false;
 		String how = "the most points banked: " + best.banked;
 		if (best.side.startsWith("team")) run.winTeam(Integer.parseInt(best.side.substring(4)), how);
 		else run.winPlayer(owner(best, players), how);
 		return true;
+	}
+
+	/** Every pen still played for, most points first: whose it is and what it banked. */
+	private static String tally(State state, List<ServerPlayer> players) {
+		List<Pen> pens = new java.util.ArrayList<>();
+		for (Pen pen : state.pens.values()) if (pen.side.startsWith("team") || owner(pen, players) != null) pens.add(pen);
+		pens.sort((a, b) -> Integer.compare(b.banked, a.banked));
+		List<String> lines = new java.util.ArrayList<>();
+		for (Pen pen : pens) {
+			String colour = TeamColors.of(pen.colour).name();
+			String whose = pen.side.startsWith("team") ? colour + " team" : owner(pen, players).getName().getString() + " (" + colour.toLowerCase() + ")";
+			lines.add(whose + " " + pen.banked);
+		}
+		return lines.isEmpty() ? "nothing banked" : String.join(", ", lines);
 	}
 
 	@Override
