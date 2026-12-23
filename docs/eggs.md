@@ -28,3 +28,7 @@ A throw that hits a block instead of a mob:
   - 6 in 8: **chickens**, anywhere from one to ninety-nine of them, mixed species and mixed ages, rolled per bird. Most flocks are a handful; roughly one miss in sixteen can run away with itself
   - 1 in 8: a random mob
   - 1 in 8: one chicken on fire (a "lava chicken"), which has an advancement of its own
+
+### From a cat
+
+About one morning gift in thirty-three comes with a bat, held in its egg as an ender egg would hold it.

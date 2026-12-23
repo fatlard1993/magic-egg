@@ -101,6 +101,7 @@ public class Main implements ModInitializer {
 		Registry.register(BuiltInRegistries.ITEM, ENDER_EGG_ID, ENDER_EGG_ITEM);
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
 			Identifier.fromNamespaceAndPath(MOD_ID, "holding_creature"), HoldingCreatureFunction.CODEC);
+		Finds.register();
 
 		// Thrown like vanilla's eggs, so they follow them in Combat
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
