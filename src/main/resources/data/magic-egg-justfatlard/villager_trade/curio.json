@@ -1,0 +1,9 @@
+{
+  "wants": { "id": "minecraft:emerald", "count": 16 },
+  "gives": { "id": "minecraft:parrot_spawn_egg" },
+  "given_item_modifier": {
+    "type": "magic-egg-justfatlard:holding_creature",
+    "creatures": "#magic-egg-justfatlard:trader_creatures"
+  },
+  "max_uses": 1
+}

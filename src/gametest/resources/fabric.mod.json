@@ -12,7 +12,8 @@
 			"justfatlard.magic_egg.gametest.CreativeTabPlacing",
 			"justfatlard.magic_egg.gametest.EnderBound",
 			"justfatlard.magic_egg.gametest.HatchesCreatures",
-			"justfatlard.magic_egg.roundup.RoundupPlays"
+			"justfatlard.magic_egg.roundup.RoundupPlays",
+			"justfatlard.magic_egg.gametest.TraderCurio"
 		]
 	},
 	"depends": {

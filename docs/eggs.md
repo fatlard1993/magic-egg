@@ -15,6 +15,10 @@ A magic egg thrown at a named, saddled, particularly coloured horse gives you ba
 - Where it stood and who it was are deliberately not kept. The mob arrives where you put it, and gets a new identity, because the eggs stack and two mobs cannot share one
 - Otherwise identical: same throw, same stack size, same behaviour on a miss
 
+### From a wandering trader
+
+An egg already holding a creature is among the curios he may bring, first in his list, for 16 emeralds: a parrot, an axolotl, a frog, a rabbit, an armadillo, a cat or a mooshroom. It is ender-bound, so what hatches is the one animal it holds, coat and all. A data pack can change which through the entity tag `#magic-egg-justfatlard:trader_creatures`.
+
 ### Missing
 
 A throw that hits a block instead of a mob:

@@ -99,6 +99,8 @@ public class Main implements ModInitializer {
 		PandoricalApi.registerEntityRenderer(MAGIC_EGG_ENTITY_TYPE, "thrown_item");
 		Registry.register(BuiltInRegistries.ITEM, MAGIC_EGG_ID, MAGIC_EGG_ITEM);
 		Registry.register(BuiltInRegistries.ITEM, ENDER_EGG_ID, ENDER_EGG_ITEM);
+		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+			Identifier.fromNamespaceAndPath(MOD_ID, "holding_creature"), HoldingCreatureFunction.CODEC);
 
 		// Thrown like vanilla's eggs, so they follow them in Combat
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
