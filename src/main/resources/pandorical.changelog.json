@@ -5,6 +5,9 @@
 	],
 	"group": "Creatures",
 	"versions": {
+		"2.2.5": [
+			"A cat brings home a bat now and then, held in its egg, about one morning gift in thirty-three."
+		],
 		"2.2.4": [
 			"A wandering trader may bring an egg already holding a creature, first in his list, for 16 emeralds: a parrot, an axolotl, a frog, a rabbit, an armadillo, a cat or a mooshroom."
 		],
