@@ -5,6 +5,10 @@
 	],
 	"group": "Creatures",
 	"versions": {
+		"2.2.6": [
+			"With two players about, the cleric offers the magic egg quest that's right for the one asking.",
+			"The cleric tells you how to put a magic egg together, in plain words."
+		],
 		"2.2.5": [
 			"A cat brings home a bat now and then, held in its egg, about one morning gift in thirty-three."
 		],
