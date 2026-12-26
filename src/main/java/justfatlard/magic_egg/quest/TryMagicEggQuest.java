@@ -27,12 +27,9 @@ public class TryMagicEggQuest extends VillagerQuest {
 	public String getDescription() {
 		ThreadLocalRandom rng = ThreadLocalRandom.current();
 		String[] lines = {
-			this.requesterName + ": \"So you can make one now. I have never seen one used and I would very much like to. "
-				+ "Throw it at something and come back and tell me.\"",
-			this.requesterName + ": \"You have the working. I have only ever had the words. "
-				+ "Use one, on anything, and then come and describe it to me.\"",
-			this.requesterName + ": \"They say the animal simply becomes the idea of itself. "
-				+ "I would like to know whether that is true or whether my teacher was being poetic.\""
+			this.requesterName + ": \"You know how to make a magic egg now, and I've never seen one used! Would you throw one at an animal, and then come and tell me what happened?\"",
+			this.requesterName + ": \"Have you tried a magic egg yet? Throw one at any animal, and tell me all about it!\"",
+			this.requesterName + ": \"They say a magic egg can catch an animal and turn it into a spawn egg. Would you try it, and tell me if it's true?\""
 		};
 		return lines[rng.nextInt(lines.length)];
 	}

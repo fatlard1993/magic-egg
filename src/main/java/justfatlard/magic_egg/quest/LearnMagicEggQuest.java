@@ -3,6 +3,7 @@ package justfatlard.magic_egg.quest;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import justfatlard.village_quests.quest.VillagerQuest;
+import justfatlard.village_quests.util.VillagerVoice;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -41,12 +42,9 @@ public class LearnMagicEggQuest extends VillagerQuest {
 	public String getDescription() {
 		ThreadLocalRandom rng = ThreadLocalRandom.current();
 		String[] lines = {
-			this.requesterName + ": \"There's a working I was taught and never had cause to use. "
-				+ "Lapis at the corners, pearls between them, an egg in the middle. Bring me those and I'll show you the rest.\"",
-			this.requesterName + ": \"Four lapis, four ender pearls, one egg. That is the whole of it, "
-				+ "and knowing the order matters more than you would think. Bring them and I will show you the order.\"",
-			this.requesterName + ": \"My teacher called it an unmaking. Lapis, pearls, and an egg. "
-				+ "Bring them here and I will not send you away not knowing.\""
+			this.requesterName + ": \"I know how to make a magic egg! If you bring me 4 lapis lazuli, 4 ender pearls and an egg, I'll show you how. You can keep them all.\"",
+			this.requesterName + ": \"Would you like to learn how to make a magic egg? Bring 4 lapis lazuli, 4 ender pearls and one egg, and I'll teach you!\"",
+			this.requesterName + ": \"My teacher showed me how to catch an animal in an egg. Come back with 4 lapis lazuli, 4 ender pearls and an egg, and I'll show you too.\""
 		};
 		return lines[rng.nextInt(lines.length)];
 	}
@@ -54,7 +52,7 @@ public class LearnMagicEggQuest extends VillagerQuest {
 	@Override
 	public String getObjective() {
 		return "bring " + this.requesterName + " " + LAPIS + " lapis lazuli, " + PEARLS
-			+ " ender pearls and an egg; pearls come off endermen, after dark";
+			+ " ender pearls and an egg. You get ender pearls from endermen, which come out at night. You keep everything";
 	}
 
 	@Override
@@ -73,6 +71,8 @@ public class LearnMagicEggQuest extends VillagerQuest {
 		if (player.level() instanceof ServerLevel world) {
 			EggLore.teach(world, player.getUUID());
 		}
+		VillagerVoice.queue(player, this.getVillagerUuid(), this.requesterName,
+			"Put the egg in the middle of a crafting table, with lapis lazuli in the four corners and ender pearls on the four sides. That's a magic egg! It's in your recipe book now.");
 	}
 
 	private static int count(ServerPlayer player, Item item) {
