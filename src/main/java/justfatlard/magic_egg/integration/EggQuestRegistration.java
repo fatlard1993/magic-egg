@@ -6,6 +6,7 @@ import justfatlard.magic_egg.quest.TryMagicEggQuest;
 import justfatlard.village_quests.api.QuestRegistry;
 import justfatlard.village_quests.quest.VillagerQuest;
 import java.util.Random;
+import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 
@@ -28,24 +29,18 @@ public final class EggQuestRegistration {
 	private static final int MIN_REPUTATION = 20;
 
 	public static void register() {
-		QuestRegistry.registerProfessionQuest("cleric", EggQuestRegistration::offer);
+		QuestRegistry.registerProfessionQuestFor("cleric", EggQuestRegistration::offer);
 	}
 
-	private static VillagerQuest offer(Villager villager, String villagerName, int reputation, Random random) {
+	private static VillagerQuest offer(Villager villager, String villagerName, int reputation, Random random, UUID playerId) {
 		if (!(villager.level() instanceof ServerLevel world)) return null;
 		if (reputation < MIN_REPUTATION) return null;
 		if (random.nextFloat() > OFFER_CHANCE) return null;
 
-		// A quest generator has no player in hand, so the stage is chosen from the
-		// nearest one: it is their lore that decides which half they are owed.
-		if (!(world.getNearestPlayer(villager, 16.0) instanceof net.minecraft.server.level.ServerPlayer nearby)) {
-			return null;
-		}
-
-		if (!EggLore.knowsRecipe(world, nearby.getUUID())) {
+		if (!EggLore.knowsRecipe(world, playerId)) {
 			return new LearnMagicEggQuest(villagerName, villager.getUUID());
 		}
-		if (!EggLore.hasCaught(world, nearby.getUUID())) {
+		if (!EggLore.hasCaught(world, playerId)) {
 			return new TryMagicEggQuest(villagerName, villager.getUUID());
 		}
 		return null;
