@@ -5,6 +5,9 @@
 	],
 	"group": "Creatures",
 	"versions": {
+		"2.2.7": [
+			"Both eggs catch creatures only: a boat, a minecart or the ender dragon is left as it was."
+		],
 		"2.2.6": [
 			"With two players about, the cleric offers the magic egg quest that's right for the one asking.",
 			"The cleric tells you how to put a magic egg together, in plain words."
