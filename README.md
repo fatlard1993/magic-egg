@@ -32,7 +32,7 @@ PvP Dimensions' **Guess who** game can draw the magic egg as one of its suspects
 
 [Fabric API](https://modrinth.com/mod/fabric-api) and [Pandorical](https://github.com/fatlard1993/pandorical) are required on the server. [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions), where installed, plays the round-up. Magic Egg registers its own assets through Pandorical's content sync, and uses Pandorical's `thrown_item` entity renderer to display the flying egg projectile on Pandorical-enabled clients.
 
-**The Pandorical mod must be installed client-side** to see the thrown egg rendered in flight.
+Players need Pandorical on their own game as well: a server running it turns away a Java game without it. It draws the thrown egg in flight.
 
 ### Development
 
