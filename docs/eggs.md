@@ -1,6 +1,6 @@
 # The magic egg and the ender egg
 
-**Magic Egg**: A throwable projectile that instantly converts mobs into spawn eggs
+**Magic Egg**: A throwable projectile that instantly converts mobs into spawn eggs. It breaks on a boat, a minecart or the ender dragon and leaves them as they were
 - Throw it at any mob to remove them and drop their spawn egg
 - Works on any mob that has a spawn egg
 - Grants an advancement for your first capture

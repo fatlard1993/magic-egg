@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.chicken.ChickenVariant;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -123,12 +124,16 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 	protected void onHitEntity(EntityHitResult entityHitResult) {
 		Entity hitEntity = entityHitResult.getEntity();
 
-		// Don't convert players or other magic egg projectiles
 		if (hitEntity instanceof Player || hitEntity instanceof MagicEggEntity) {
 			return;
 		}
 
 		super.onHitEntity(entityHitResult);
+
+		// Creatures only: a boat or a minecart is not one, and the dragon belongs to the End's fight.
+		if (!(hitEntity instanceof Mob)) {
+			return;
+		}
 
 		Level world = this.level();
 		if (world instanceof ServerLevel serverWorld) {
@@ -334,7 +339,7 @@ public class MagicEggEntity extends ThrowableItemProjectile {
 		for (int tries = 0; tries < 16 && !spawnableTypes.isEmpty(); tries++) {
 			EntityType<?> randomType = spawnableTypes.get(random.nextInt(spawnableTypes.size()));
 			Entity entity = randomType.create(serverWorld, EntitySpawnReason.TRIGGERED);
-			if (entity instanceof net.minecraft.world.entity.Mob) return entity;
+			if (entity instanceof Mob) return entity;
 		}
 		return null;
 	}
