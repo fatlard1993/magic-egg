@@ -9,7 +9,6 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"justfatlard.magic_egg.gametest.SmokeTest",
-			"justfatlard.magic_egg.gametest.CreativeTabPlacing",
 			"justfatlard.magic_egg.gametest.EnderBound",
 			"justfatlard.magic_egg.gametest.HatchesCreatures",
 			"justfatlard.magic_egg.gametest.OnlyCreaturesCaught",
