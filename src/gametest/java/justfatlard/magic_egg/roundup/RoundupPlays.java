@@ -30,6 +30,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.panda.Panda;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -55,6 +57,7 @@ public final class RoundupPlays implements FabricClientGameTest {
 			world.getServer().waitFor(server -> PandoricalApi.isAvailable(connection.getServerPlayer()));
 			Play session = new Play(context, world, connection);
 			AtomicReference<String> arenaId = new AtomicReference<>();
+			AtomicReference<BlockPos> hemmed = new AtomicReference<>();
 			session.onServer(server -> {
 				Roundup game = (Roundup) Games.game(Roundup.ID);
 				check(game != null, "the round-up is not among the games: " + Games.games());
@@ -134,6 +137,69 @@ public final class RoundupPlays implements FabricClientGameTest {
 			waitFor(session, server -> pen(arena(server, arenaId.get()), session.player()).inside(panda.get()), 80,
 				"a banked panda that got out was not brought back");
 
+			check(Herd.points(EntityTypes.RABBIT) == 2, "a rabbit is worth " + Herd.points(EntityTypes.RABBIT));
+			check(Herd.points(EntityTypes.AXOLOTL) == 4, "an axolotl is worth " + Herd.points(EntityTypes.AXOLOTL));
+			// With water on every side of it: out on the field all the same.
+			session.onServer(server -> {
+				ServerPlayer player = session.player();
+				ServerLevel level = (ServerLevel) player.level();
+				GameRun run = ((Roundup) Games.game(Roundup.ID)).run(arenaId.get());
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), player);
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					BlockPos out = pen.middle.relative(side, Roundup.REACH + 2).below();
+					level.setBlockAndUpdate(out, Blocks.WATER.defaultBlockState());
+				}
+				player.teleportTo(level, pen.middle.getX() + 0.5, pen.middle.getY(), pen.middle.getZ() + 0.5, Set.of(), 0, 0, true);
+				hemmed.set(run.center());
+			});
+			waitFor(session, server -> !pen(arena(server, arenaId.get()), session.player()).inside(session.player()), 60,
+				"a player in a pen with no room beside it was left in there");
+			session.onServer(server -> {
+				ServerPlayer player = session.player();
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), player);
+				check(Math.sqrt(player.blockPosition().distSqr(hemmed.get())) <= 3, "with no room beside the pen they were set down at " + player.position() + ", the middle is " + hemmed.get());
+				for (Direction side : Direction.Plane.HORIZONTAL) player.level().setBlockAndUpdate(pen.middle.relative(side, Roundup.REACH + 2).below(), Blocks.GRASS_BLOCK.defaultBlockState());
+			});
+
+			// A banked camel clicked over the fence takes nobody in with it.
+			AtomicReference<Camel> camel = new AtomicReference<>();
+			session.onServer(server -> {
+				ServerPlayer player = session.player();
+				ServerLevel level = (ServerLevel) player.level();
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), player);
+				Camel banked = EntityTypes.CAMEL.create(level, EntitySpawnReason.COMMAND);
+				Vec3 middle = Vec3.atBottomCenterOf(pen.middle);
+				banked.snapTo(middle.x, middle.y, middle.z + 1.4, 0, 0);
+				banked.setNoAi(true);
+				banked.addTag(Roundup.PENNED);
+				banked.addTag(Roundup.PEN + pen.side);
+				level.addFreshEntity(banked);
+				camel.set(banked);
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Main.MAGIC_EGG_ITEM));
+				aim(player, middle.add(0, 0, 4), middle.add(0, 1.6, 1.4));
+			});
+			session.waitTicks(10);
+			context.getInput().pressKey(options -> options.keyUse);
+			for (int tick = 0; tick < 10; tick++) {
+				session.waitTicks(1);
+				session.onServer(server -> check(session.player().getVehicle() == null, "a banked camel was ridden into the pen"));
+			}
+			// However somebody gets in, they are let out.
+			session.onServer(server -> {
+				camel.get().discard();
+				Vec3 middle = Vec3.atBottomCenterOf(pen(arena(server, arenaId.get()), session.player()).middle);
+				session.player().teleportTo((ServerLevel) session.player().level(), middle.x + 1, middle.y, middle.z + 1, Set.of(), 0, 0, true);
+			});
+			waitFor(session, server -> !pen(arena(server, arenaId.get()), session.player()).inside(session.player()), 60,
+				"a player in a pen was left in there");
+			session.waitTicks(5);
+			session.onServer(server -> {
+				Roundup.Pen pen = pen(arena(server, arenaId.get()), session.player());
+				ServerPlayer player = session.player();
+				check(!pen.holds(player.blockPosition()) && player.onGround() && Math.sqrt(player.blockPosition().distSqr(pen.middle)) <= Roundup.REACH + 4,
+					"let out of the pen to " + player.position() + ", and it stands at " + pen.middle);
+			});
+
 			// Time's up: the only pen with points wins.
 			session.onServer(server -> {
 				Roundup game = (Roundup) Games.game(Roundup.ID);
@@ -141,6 +207,9 @@ public final class RoundupPlays implements FabricClientGameTest {
 				check(run != null, "the game has no run for its arena");
 				check(game.timeUp(run), "time ran out with " + PANDA + " banked and nobody crowned");
 			});
+			// The break between rounds goes by the clock, which a count of ticks can outrun: cut short.
+			waitFor(session, server -> arena(server, arenaId.get()).closesAt != 0, 100, "no break followed the first round");
+			session.onServer(server -> arena(server, arenaId.get()).closesAt = 1);
 			// The second round starts afresh: a new pen, nothing banked in it, the last round's herd gone.
 			waitFor(session, server -> {
 				Arena arena = arena(server, arenaId.get());

@@ -25,7 +25,7 @@ public final class Herd {
 		new Kind(EntityTypes.PIG, 1, 6, false),
 		new Kind(EntityTypes.SHEEP, 1, 6, false),
 		new Kind(EntityTypes.COW, 1, 6, false),
-		new Kind(EntityTypes.RABBIT, 1, 4, false),
+		new Kind(EntityTypes.RABBIT, 2, 4, false),
 		new Kind(EntityTypes.GOAT, 2, 3, false),
 		new Kind(EntityTypes.ARMADILLO, 2, 2, false),
 		new Kind(EntityTypes.HORSE, 2, 2, false),
@@ -38,8 +38,9 @@ public final class Herd {
 		new Kind(EntityTypes.PARROT, 4, 1, false),
 		new Kind(EntityTypes.PANDA, 5, 1, false),
 		new Kind(EntityTypes.SNIFFER, 6, 1, false),
-		// Never let loose on the field: one that flies in out of a cave is worth the chase.
+		// Never let loose on the field: one that flies in out of a cave, or is fished out of the water, is worth the chase.
 		new Kind(EntityTypes.BAT, 6, 0, false),
+		new Kind(EntityTypes.AXOLOTL, 4, 0, false),
 		new Kind(EntityTypes.HUSK, 2, 4, true),
 		new Kind(EntityTypes.SPIDER, 3, 3, true),
 		new Kind(EntityTypes.CREEPER, 3, 2, true),

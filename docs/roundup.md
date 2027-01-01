@@ -11,7 +11,8 @@ An admin makes a preset of it under **From other mods** among the kinds of match
 - **Catch.** Throw a magic egg at a mob. Its spawn egg goes straight into your pack, not onto the grass, so nobody can pick up your catch. You start with sixteen eggs and are handed another every few seconds while you have fewer.
 - **Carry.** A catch in your pack scores nothing yet. The corner of the screen shows what you are carrying and what you have banked.
 - **Bank.** Each player, or each team, has a pen: a fence round a floor in your colour, with a post of the colour at each corner. Use a spawn egg on your own pen and the mob comes out inside it, and its points are banked. Other pens, and the open field, refuse it.
-- **Kept.** A banked mob stays put. It can't be hurt or caught again, one that gets out is brought back, and a banked monster stands still.
+- **Kept.** A banked mob stays put. It can't be hurt or caught again, one that gets out is brought back, and a banked monster stands still. Nobody can ride one.
+- **Pens are for the animals.** There is no gate, so bank from outside. Anyone who ends up in a pen is set down beside it a moment later.
 
 When the time runs out, every side's points are told in chat, most first, and the side with the most banked wins. A catch let out in your pen shows its points above your hotbar. A tie, or nobody having banked anything, ends with no winner.
 
@@ -19,10 +20,10 @@ When the time runs out, every side's points are told in chat, most first, and th
 
 | Points | Mobs |
 |---|---|
-| 1 | chicken, pig, sheep, cow, rabbit, and anything else caught in the arena |
-| 2 | goat, armadillo, horse, donkey, llama |
+| 1 | chicken, pig, sheep, cow, and anything else caught in the arena |
+| 2 | rabbit, goat, armadillo, horse, donkey, llama |
 | 3 | camel |
-| 4 | ocelot, mooshroom, parrot |
+| 4 | ocelot, mooshroom, parrot, and an axolotl, which never comes on the field but may live in its water |
 | 5 | fox, panda |
 | 6 | sniffer, and a bat, which never comes on the field but may fly in |
 

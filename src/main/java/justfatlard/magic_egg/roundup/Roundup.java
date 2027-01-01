@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import justfatlard.magic_egg.Catches;
 import justfatlard.magic_egg.Main;
 import justfatlard.pvp_dimensions.api.ArenaGame;
@@ -12,6 +13,9 @@ import justfatlard.pvp_dimensions.api.GameRun;
 import justfatlard.pvp_dimensions.api.Setting;
 import justfatlard.pvp_dimensions.preset.TeamColors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -137,6 +141,9 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 			listening = true;
 		}
 		Catches.listen(this);
+		// A horse or a camel clicked over the fence would carry its rider in, and there is no gate.
+		UseEntityCallback.EVENT.register((player, level, hand, mob, hit) ->
+			!level.isClientSide() && mob.entityTags().contains(PENNED) ? InteractionResult.FAIL : InteractionResult.PASS);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> states.clear());
 	}
 
@@ -188,7 +195,10 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 	@Override
 	public @Nullable BlockPos home(GameRun run, ServerPlayer player) {
 		Pen pen = penFor(run, state(run), player);
-		if (pen == null) return null;
+		return pen == null ? null : beside(run, pen);
+	}
+
+	private static BlockPos beside(GameRun run, Pen pen) {
 		BlockPos middle = run.at(run.width() / 2, pen.middle.getY(), run.width() / 2);
 		int dx = Integer.signum(middle.getX() - pen.middle.getX());
 		int dz = Integer.signum(middle.getZ() - pen.middle.getZ());
@@ -201,6 +211,7 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 		State state = state(run);
 		state.seconds++;
 		for (ServerPlayer player : run.players()) {
+			letOut(run, state, player);
 			if (penFor(run, state, player) == null) continue;
 			if (state.seconds % EGG_EVERY == 0 && player.getInventory().countItem(Main.MAGIC_EGG_ITEM) < EGGS) {
 				player.getInventory().add(new ItemStack(Main.MAGIC_EGG_ITEM));
@@ -216,6 +227,37 @@ public final class Roundup implements ArenaGame, Catches.Listener {
 			mob.teleportTo(pen.middle.getX() + 0.5, pen.middle.getY(), pen.middle.getZ() + 0.5);
 			mob.setDeltaMovement(0, 0, 0);
 		}
+	}
+
+	/** Nobody can climb out of a pen, so whoever has got into one, however they did, is set down outside it. */
+	private static void letOut(GameRun run, State state, ServerPlayer player) {
+		if (player.isCreative() || player.isSpectator()) return;
+		for (Pen pen : state.pens.values()) {
+			if (!pen.inside(player)) continue;
+			BlockPos out = beside(run, pen);
+			for (Direction side : Direction.Plane.HORIZONTAL) {
+				if (standing(run, state, out)) break;
+				out = pen.middle.relative(side, REACH + 2);
+			}
+			// Hemmed in on every side: the middle of the field, where no pen is ever put.
+			if (!standing(run, state, out)) out = run.center();
+			player.stopRiding();
+			player.teleportTo(run.level(), out.getX() + 0.5, floor(run.level(), out), out.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+			player.fallDistance = 0;
+			player.sendOverlayMessage(Component.literal("Out of the pen: bank your catches from outside it"));
+			return;
+		}
+	}
+
+	private static int floor(ServerLevel level, BlockPos at) {
+		return level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ());
+	}
+
+	/** Dry ground about level with the pen, on the field and in nobody else's pen. */
+	private static boolean standing(GameRun run, State state, BlockPos at) {
+		BlockPos feet = at.atY(floor(run.level(), at));
+		return Math.abs(feet.getY() - at.getY()) <= 2 && ground(run).contains(Vec3.atBottomCenterOf(feet))
+			&& run.level().getFluidState(feet.below()).isEmpty() && state.pens.values().stream().noneMatch(pen -> pen.holds(feet));
 	}
 
 	@Override
