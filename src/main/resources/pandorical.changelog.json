@@ -5,6 +5,9 @@
 	],
 	"group": "Creatures",
 	"versions": {
+		"2.2.8": [
+			"In a round-up nobody gets stuck in a pen, a rabbit is worth 2 and an axolotl 4."
+		],
 		"2.2.7": [
 			"Both eggs catch creatures only: a boat, a minecart or the ender dragon is left as it was."
 		],
